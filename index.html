@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ro" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestiune depozit</title>
+<style>
+:root{
+  --paper:#f5f3ee; --card:#fffefb; --ink:#1d2733; --mute:#6b7683; --line:#ddd8cc;
+  --in:#1f7a5a; --in-bg:#e3f2ec; --out:#b4452f; --out-bg:#f8e7e2; --brand:#24364a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:18px;margin:0}
+header button{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:12px 18px}
+.btn.sec{background:#e9e5da;color:var(--ink)}
+.btn.danger{background:var(--out-bg);color:var(--out)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.seg button{padding:18px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700;color:var(--mute)}
+.seg button.on.in{background:var(--in-bg);border-color:var(--in);color:var(--in)}
+.seg button.on.out{background:var(--out-bg);border-color:var(--out);color:var(--out)}
+.big{font-size:22px;text-align:center}
+.stockline{margin:10px 0 0;padding:10px;background:var(--paper);border-radius:8px;font-size:15px}
+.submit{width:100%;margin-top:16px;padding:16px;font-size:18px;font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}
+.tabs button{white-space:nowrap;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--paper);font-weight:700}
+td.num{font-variant-numeric:tabular-nums;text-align:center}
+td.num button{background:none;border:0;color:var(--brand);font-weight:700;text-decoration:underline dotted;padding:2px 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:130px}
+.row>.fit{flex:0 0 auto}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin:3px}
+.pill button{border:0;background:none;color:var(--out);font-size:16px;padding:0}
+.low{color:var(--out)}
+.empty{color:var(--mute);padding:18px;text-align:center}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:9}
+#toast.show{opacity:1}
+#toast.err{background:var(--out)}
+#toast.ok{background:var(--in)}
+dialog{border:0;border-radius:12px;padding:18px;width:min(420px,92vw);color:var(--ink)}
+dialog::backdrop{background:#0006}
+.hide{display:none}
+.in-t{color:var(--in);font-weight:700}.out-t{color:var(--out);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Intrări și ieșiri marfă</h1>
+  <button id="swBtn" onclick="toggleMode()">Administrare</button>
+</header>
+
+<main>
+  <!-- Pagina personalului -->
+  <section id="staff">
+    <div class="card">
+      <div id="whWrap">
+        <label for="sWh">Depozit</label>
+        <select id="sWh" onchange="staffInfo()"></select>
+      </div>
+      <label for="sProd">Produs</label>
+      <select id="sProd" onchange="staffInfo()"></select>
+      <div class="stockline" id="sInfo"></div>
+
+      <label>Operațiune</label>
+      <div class="seg">
+        <button id="bIn" class="in on" onclick="setType('IN')">Intrare</button>
+        <button id="bOut" class="out" onclick="setType('OUT')">Ieșire</button>
+      </div>
+
+      <label for="sQty">Cantitate <span id="sUnit"></span></label>
+      <input id="sQty" class="big" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+
+      <label for="sWho">Numele dvs. (opțional)</label>
+      <input id="sWho" placeholder="ex. Ion">
+
+      <button class="btn submit" id="sGo" onclick="submitMove()">Înregistrează intrarea</button>
+    </div>
+  </section>
+
+  <!-- Pagina de administrare -->
+  <section id="admin" class="hide">
+    <div class="tabs" id="tabs"></div>
+    <div id="tabBody"></div>
+  </section>
+</main>
+
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+
+<script>
+// ====== Puneți aici adresa aplicației web Apps Script ======
+const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+
+let D = {products:[],warehouses:[],units:[],stock:{}};
+let PASS = '';          // parola de administrare (rămâne doar în memorie)
+let mode = 'staff';
+let moveType = 'IN';
+let tab = 'stock';
+let editP = null, editW = null, logRows = [];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (Math.round((Number(n)||0)*1000)/1000).toLocaleString('ro-RO');
+const stockOf = (p,w) => D.stock[p+'|'+w] || 0;
+const prod = id => D.products.find(p => p.id === id);
+const wh = id => D.warehouses.find(w => w.id === id);
+
+function toast(msg, kind){
+  const t = $('toast'); t.textContent = msg; t.className = 'show ' + (kind||'');
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.className='', 2800);
+}
+
+async function api(action, data={}){
+  if (API_URL.startsWith('PASTE')) throw new Error('Puneți mai întâi adresa aplicației web în fișierul HTML');
+  const r = await fetch(API_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({action, pass:PASS, ...data})
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Eroare');
+  if (j.products){ D = j; }
+  return j;
+}
+async function run(fn, okMsg){
+  try { await fn(); if (okMsg) toast(okMsg,'ok'); }
+  catch(e){ toast(e.message,'err'); }
+}
+
+/* ---------- Personal ---------- */
+function fillStaff(){
+  const w = $('sWh'), p = $('sProd');
+  const cw = w.value, cp = p.value;
+  w.innerHTML = D.warehouses.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  p.innerHTML = D.products.length
+    ? D.products.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.type?' - '+esc(x.type):''}</option>`).join('')
+    : '<option value="">Niciun produs definit</option>';
+  if (cw && wh(cw)) w.value = cw;
+  if (cp && prod(cp)) p.value = cp;
+  $('whWrap').classList.toggle('hide', D.warehouses.length <= 1); // cu un singur depozit, alegerea e ascunsă
+  staffInfo();
+}
+function staffInfo(){
+  const p = prod($('sProd').value), w = $('sWh').value;
+  $('sUnit').textContent = p && p.unit ? '(' + p.unit + ')' : '';
+  $('sInfo').textContent = p ? `Stoc actual: ${fmt(stockOf(p.id,w))} ${p.unit||''}` : '';
+}
+function setType(t){
+  moveType = t;
+  $('bIn').classList.toggle('on', t==='IN');
+  $('bOut').classList.toggle('on', t==='OUT');
+  $('sGo').textContent = t==='IN' ? 'Înregistrează intrarea' : 'Înregistrează ieșirea';
+}
+function submitMove(){
+  const productId = $('sProd').value, warehouseId = $('sWh').value, qty = Number($('sQty').value);
+  if (!productId) return toast('Alegeți un produs','err');
+  if (!(qty>0)) return toast('Introduceți cantitatea','err');
+  const who = $('sWho').value.trim();
+  localStorage.setItem('depozit_who', who);
+  const btn = $('sGo'); btn.disabled = true;
+  run(async()=>{
+    try{
+      await api('move',{productId,warehouseId,type:moveType,qty,who});
+    } finally { btn.disabled = false; }
+    $('sQty').value = '';
+    fillStaff();
+  }, moveType==='IN' ? 'Intrare înregistrată' : 'Ieșire înregistrată');
+}
+
+/* ---------- Comutare pagini ---------- */
+function toggleMode(){
+  if (mode==='staff'){
+    if (PASS) return enterAdmin();
+    openDlg(`<h3 style="margin-top:0">Autentificare administrator</h3>
+      <label>Parolă</label><input id="pw" type="password" onkeydown="if(event.key==='Enter')login()">
+      <div class="row" style="margin-top:14px"><button class="btn" onclick="login()">Intră</button>
+      <button class="btn sec" onclick="dlg.close()">Anulează</button></div>`);
+    setTimeout(()=>$('pw').focus(),50);
+  } else {
+    mode='staff';
+    $('staff').classList.remove('hide'); $('admin').classList.add('hide');
+    $('title').textContent='Intrări și ieșiri marfă'; $('swBtn').textContent='Administrare';
+    fillStaff();
+  }
+}
+function login(){
+  const p = $('pw').value;
+  run(async()=>{ PASS = p; try{ await api('login'); }catch(e){ PASS=''; throw e; } dlg.close(); enterAdmin(); });
+}
+function enterAdmin(){
+  mode='admin';
+  $('staff').classList.add('hide'); $('admin').classList.remove('hide');
+  $('title').textContent='Administrare depozit'; $('swBtn').textContent='Pagina personalului';
+  renderAdmin();
+}
+
+/* ---------- Administrare ---------- */
+const TABS = [['stock','Stoc'],['products','Produse'],['wh','Depozite'],['units','Ambalaje'],['log','Istoric']];
+function renderAdmin(){
+  $('tabs').innerHTML = TABS.map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${n}</button>`).join('');
+  const f = {stock:vStock,products:vProducts,wh:vWh,units:vUnits,log:vLog}[tab];
+  $('tabBody').innerHTML = f();
+}
+function setTab(k){
+  tab = k;
+  if (k==='log') return run(async()=>{ const j = await api('log'); logRows = j.log; renderAdmin(); });
+  renderAdmin();
+}
+
+// Stoc
+function vStock(){
+  if (!D.products.length) return '<div class="card empty">Adăugați întâi produse în secțiunea „Produse”.</div>';
+  const W = D.warehouses;
+  const head = `<tr><th>Produs</th><th>Tip</th>${W.map(w=>`<th>${esc(w.name)}</th>`).join('')}${W.length>1?'<th>Total</th>':''}</tr>`;
+  const body = D.products.map(p=>{
+    const cells = W.map(w=>{const v=stockOf(p.id,w.id);
+      return `<td class="num"><button class="${v<=0?'low':''}" onclick="adjDlg('${p.id}','${w.id}')">${fmt(v)}</button></td>`});
+    const tot = W.reduce((s,w)=>s+stockOf(p.id,w.id),0);
+    return `<tr><td>${esc(p.name)} <small>(${esc(p.unit)})</small></td><td>${esc(p.type)}</td>${cells.join('')}${W.length>1?`<td class="num"><b>${fmt(tot)}</b></td>`:''}</tr>`;
+  }).join('');
+  return `<div class="card"><p style="margin-top:0;color:var(--mute);font-size:14px">Atingeți un număr pentru a mări, scădea sau corecta stocul.</p>
+    <div class="wrap"><table>${head}${body}</table></div></div>`;
+}
+function adjDlg(pid, wid){
+  const p = prod(pid);
+  openDlg(`<h3 style="margin-top:0">${esc(p.name)} - ${esc(wh(wid).name)}</h3>
+    <p>Stoc actual: <b>${fmt(stockOf(pid,wid))}</b> ${esc(p.unit)}</p>
+    <label>Operațiune</label>
+    <select id="aMode"><option value="add">Mărește stocul</option><option value="sub">Scade stocul</option><option value="set">Setează cantitatea exactă</option></select>
+    <label>Cantitate</label><input id="aQty" type="number" inputmode="decimal" step="any" min="0">
+    <label>Notă (opțional)</label><input id="aNote" placeholder="ex. inventar">
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="doAdj('${pid}','${wid}')">Salvează</button>
+    <button class="btn sec" onclick="dlg.close()">Anulează</button></div>`);
+}
+function doAdj(pid,wid){
+  const m = $('aMode').value, q = Number($('aQty').value);
+  if (isNaN(q) || $('aQty').value==='' || q<0) return toast('Introduceți corect cantitatea','err');
+  const cur = stockOf(pid,wid);
+  const delta = m==='add' ? q : m==='sub' ? -q : q - cur;
+  if (!delta) return toast('Nicio modificare','err');
+  run(async()=>{ await api('adjust',{productId:pid,warehouseId:wid,delta,note:$('aNote').value}); dlg.close(); renderAdmin(); }, 'Stoc corectat');
+}
+
+// Produse
+function vProducts(){
+  const p = editP ? prod(editP) : null;
+  const types = [...new Set(D.products.map(x=>x.type).filter(Boolean))];
+  const unitOpts = D.units.map(u=>`<option ${p&&p.unit===u?'selected':''}>${esc(u)}</option>`).join('');
+  const rows = D.products.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.type)}</td><td>${esc(x.unit)}</td>
+    <td><button class="btn sm sec" onclick="editProd('${x.id}')">Editează</button>
+    <button class="btn sm danger" onclick="delProd('${x.id}')">Șterge</button></td></tr>`).join('');
+  return `<div class="card"><h3 style="margin-top:0">${p?'Editează produsul':'Produs nou'}</h3>
+    <div class="row">
+      <div><label>Nume produs</label><input id="pName" value="${esc(p?p.name:'')}"></div>
+      <div><label>Tip produs</label><input id="pType" list="types" value="${esc(p?p.type:'')}"><datalist id="types">${types.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+      <div><label>Ambalaj</label><select id="pUnit">${unitOpts}</select></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn fit" onclick="saveProd()">${p?'Salvează modificările':'Adaugă'}</button>
+    ${p?'<button class="btn sec fit" onclick="editP=null;renderAdmin()">Anulează</button>':''}</div></div>
+    <div class="card"><div class="wrap">${D.products.length?`<table><tr><th>Nume</th><th>Tip</th><th>Ambalaj</th><th></th></tr>${rows}</table>`:'<div class="empty">Nu aveți încă produse.</div>'}</div></div>`;
+}
+function editProd(id){ editP=id; renderAdmin(); scrollTo(0,0); }
+function saveProd(){
+  const name = $('pName').value.trim();
+  if (!name) return toast('Introduceți numele produsului','err');
+  run(async()=>{ await api('saveProduct',{id:editP||'',name,type:$('pType').value.trim(),unit:$('pUnit').value}); editP=null; renderAdmin(); }, 'Salvat');
+}
+function delProd(id){
+  if (!confirm('Ștergeți acest produs?')) return;
+  run(async()=>{ await api('deleteProduct',{id}); renderAdmin(); }, 'Șters');
+}
+
+// Depozite
+function vWh(){
+  const w = editW ? wh(editW) : null;
+  const rows = D.warehouses.map(x=>`<tr><td>${esc(x.name)}</td>
+    <td><button class="btn sm sec" onclick="editWh('${x.id}')">Editează</button>
+    <button class="btn sm danger" onclick="delWh('${x.id}')">Șterge</button></td></tr>`).join('');
+  return `<div class="card"><h3 style="margin-top:0">${w?'Editează depozitul':'Depozit nou'}</h3>
+    <div class="row"><div><label>Nume depozit</label><input id="wName" value="${esc(w?w.name:'')}"></div>
+    <button class="btn fit" onclick="saveWh()">${w?'Salvează':'Adaugă'}</button>
+    ${w?'<button class="btn sec fit" onclick="editW=null;renderAdmin()">Anulează</button>':''}</div></div>
+    <div class="card"><div class="wrap"><table><tr><th>Nume</th><th></th></tr>${rows}</table></div>
+    <p style="color:var(--mute);font-size:14px;margin-bottom:0">Când aveți mai mult de un depozit, pagina personalului afișează automat alegerea depozitului.</p></div>`;
+}
+function editWh(id){ editW=id; renderAdmin(); scrollTo(0,0); }
+function saveWh(){
+  const name = $('wName').value.trim();
+  if (!name) return toast('Introduceți numele depozitului','err');
+  run(async()=>{ await api('saveWarehouse',{id:editW||'',name}); editW=null; renderAdmin(); }, 'Salvat');
+}
+function delWh(id){
+  if (!confirm('Ștergeți acest depozit?')) return;
+  run(async()=>{ await api('deleteWarehouse',{id}); renderAdmin(); }, 'Șters');
+}
+
+// Ambalaje
+function vUnits(){
+  return `<div class="card"><h3 style="margin-top:0">Tipuri de ambalaj</h3>
+    <div>${D.units.map(u=>`<span class="pill">${esc(u)}<button aria-label="Șterge" onclick="delUnit(this.dataset.n)" data-n="${esc(u)}">×</button></span>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><div><label>Ambalaj nou</label><input id="uName" placeholder="ex. palet"></div>
+    <button class="btn fit" onclick="addUnit()">Adaugă</button></div></div>`;
+}
+function addUnit(){
+  const name = $('uName').value.trim();
+  if (!name) return toast('Introduceți denumirea','err');
+  run(async()=>{ await api('addUnit',{name}); renderAdmin(); }, 'Adăugat');
+}
+function delUnit(name){
+  if (!confirm('Ștergeți „'+name+'”?')) return;
+  run(async()=>{ await api('deleteUnit',{name}); renderAdmin(); }, 'Șters');
+}
+
+// Istoric
+function vLog(){
+  if (!logRows.length) return '<div class="card empty">Nicio tranzacție înregistrată încă.</div>';
+  const T = {IN:'<span class="in-t">Intrare</span>',OUT:'<span class="out-t">Ieșire</span>',ADJ:'Corecție'};
+  const rows = logRows.map(m=>{
+    const p = prod(m.productId), w = wh(m.warehouseId);
+    return `<tr><td>${esc(m.date)}</td><td>${esc(p?p.name:'(șters)')}</td><td>${esc(w?w.name:'-')}</td><td>${T[m.type]||esc(m.type)}</td><td class="num">${fmt(m.qty)}</td><td>${esc(m.who)}</td><td>${esc(m.note)}</td></tr>`;
+  }).join('');
+  return `<div class="card"><div class="wrap"><table><tr><th>Data</th><th>Produs</th><th>Depozit</th><th>Tip</th><th>Cantitate</th><th>Operator</th><th>Notă</th></tr>${rows}</table></div>
+    <p style="color:var(--mute);font-size:14px;margin-bottom:0">Ultimele 200 de tranzacții. Toate sunt și în foaia Moves.</p></div>`;
+}
+
+function openDlg(html){ $('dlg').innerHTML = html; $('dlg').showModal(); }
+const dlg = $('dlg');
+
+/* ---------- Pornire ---------- */
+$('sWho').value = localStorage.getItem('depozit_who') || '';
+run(async()=>{ await api('data'); fillStaff(); });
+</script>
+</body>
+</html>
