@@ -1,1 +1,557 @@
+<!DOCTYPE html>
+<html lang="ro" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYT Depozit</title>
+<meta name="theme-color" content="#261100">
+<meta name="apple-mobile-web-app-title" content="AYT Depozit">
+<!-- ⬇️ اینجا خط <link rel="icon" ...> قبلی خودت را بگذار -->
+<!-- ⬇️ اینجا خط <link rel="apple-touch-icon" ...> قبلی خودت را بگذار -->
+<style>
+:root{
+  color-scheme:dark;
+  --paper:#1c0d02; --card:#2a1708; --field:#1a0b01; --hdr:#261100;
+  --ink:#f4e8d0; --mute:#bda078; --line:#4d3219;
+  --brand:#e8b04c; --brand-ink:#2a1403;
+  --in:#6fcf9c; --in-bg:#17382a; --out:#f0907a; --out-bg:#43201a;
+  --warn:#e8b04c; --warn-bg:#3a2810;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -100px,#3a1d08,var(--paper) 70%) fixed,var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Tahoma,Roboto,sans-serif}
+header{background:var(--hdr);border-bottom:1px solid #e8b04c66;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.logo.hl{width:46px;height:46px;border-radius:10px}
+header h1{font-size:17px;margin:0;color:var(--brand);font-weight:700}
+.hb{display:flex;gap:8px}
+header button{background:transparent;color:var(--brand);border:1px solid #e8b04c88;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+header button:hover{background:#e8b04c22}
+main{max-width:1040px;margin:0 auto;padding:16px}
+.hero{display:flex;justify-content:center;margin:4px 0 14px}
+.hero .logo{width:min(200px,52vw);border-radius:22px;box-shadow:0 8px 28px #0008,0 0 0 1px #e8b04c44}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#8a7050}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:12px 18px;font-weight:700}
+.btn.sec{background:#3d2713;color:var(--ink);font-weight:500}
+.btn.danger{background:var(--out-bg);color:var(--out);font-weight:500}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.seg button{padding:18px;border-radius:10px;border:2px solid var(--line);background:var(--field);font-size:20px;font-weight:700;color:var(--mute)}
+.seg button.on.in{background:var(--in-bg);border-color:var(--in);color:var(--in)}
+.seg button.on.out{background:var(--out-bg);border-color:var(--out);color:var(--out)}
+.big{font-size:22px;text-align:center}
+.stockline{margin:10px 0 0;padding:10px;background:var(--field);border:1px solid var(--line);border-radius:8px;font-size:15px}
+.submit{width:100%;margin-top:16px;padding:16px;font-size:18px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}
+.tabs button{white-space:nowrap;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tabs button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{background:#35200e;color:var(--brand);font-weight:700}
+td.num{font-variant-numeric:tabular-nums;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:130px}
+.row>.fit{flex:0 0 auto}
+.row2{display:flex;gap:8px;align-items:center}
+.row2 select{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin:3px}
+.pill button{border:0;background:none;color:var(--out);font-size:16px;padding:0}
+.empty{color:var(--mute);padding:18px;text-align:center}
+h3{color:var(--brand)}
+.bang{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:0;background:var(--warn);color:var(--brand-ink);font-weight:800;font-size:16px;line-height:28px;padding:0;text-align:center}
+.bang.lg{width:44px;height:44px;font-size:22px;line-height:44px}
+.note{white-space:pre-wrap;background:var(--warn-bg);border:1px solid #e8b04c55;border-radius:8px;padding:12px;margin:10px 0 0}
 
+/* filtre */
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.filters input,.filters select{padding:10px}
+.sumbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0;font-size:14px;color:var(--mute)}
+.chip{background:var(--field);border:1px solid var(--line);border-radius:99px;padding:2px 12px}
+.chip.bad{background:var(--out-bg);border-color:#7a3a2e;color:var(--out)}
+.linkbtn{background:none;border:0;color:var(--brand);text-decoration:underline;padding:0}
+
+/* carduri produs */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--brand);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pc.z{border-inline-start-color:var(--out);background:#34190f}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ph b{font-size:16px;overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:0 8px;color:var(--mute)}
+.pv{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.pv .n{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand);line-height:1.1}
+.pc.z .pv .n{color:var(--out)}
+.pv .u{color:var(--mute)}
+.wr{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-top:1px dashed var(--line);padding-top:4px}
+.wr button,.adj{background:none;border:1px solid var(--line);border-radius:6px;padding:2px 10px;color:var(--brand);font-weight:700;font-variant-numeric:tabular-nums}
+.wr button.z{color:var(--out)}
+.adj{margin-top:4px;font-weight:600;font-size:14px;padding:4px 10px}
+
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000;color:#fff;border:1px solid #e8b04c66;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:9}
+#toast.show{opacity:1}
+#toast.err{background:#8e3320}
+#toast.ok{background:#1f7a5a}
+dialog{border:1px solid #e8b04c66;background:var(--card);border-radius:12px;padding:18px;width:min(440px,92vw);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.hide{display:none}
+.in-t{color:var(--in);font-weight:700}.out-t{color:var(--out);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img class="logo hl" alt="AYT Depozit"><h1 id="title"></h1></div>
+  <div class="hb">
+    <button id="langBtn" onclick="toggleLang()"></button>
+    <button id="swBtn" onclick="toggleMode()"></button>
+  </div>
+</header>
+
+<main>
+  <!-- Pagina personalului / Personel sayfası -->
+  <section id="staff">
+    <div class="hero"><img class="logo" alt="AYT Depozit"></div>
+    <div class="card">
+      <div id="whWrap">
+        <label for="sWh" data-i18n="warehouse"></label>
+        <select id="sWh" onchange="staffInfo()"></select>
+      </div>
+
+      <!-- NOU: tip separat -->
+      <label for="sType" data-i18n="p_type"></label>
+      <select id="sType" onchange="fillProds()"></select>
+
+      <label for="sProd" data-i18n="product"></label>
+      <div class="row2">
+        <select id="sProd" onchange="staffInfo()"></select>
+        <button id="sBang" class="bang lg hide" onclick="noteDlg($('sProd').value)" aria-label="!">!</button>
+      </div>
+      <div class="stockline" id="sInfo"></div>
+
+      <label data-i18n="operation"></label>
+      <div class="seg">
+        <button id="bIn" class="in on" onclick="setType('IN')" data-i18n="in"></button>
+        <button id="bOut" class="out" onclick="setType('OUT')" data-i18n="out"></button>
+      </div>
+
+      <label for="sQty"><span data-i18n="qty"></span> <span id="sUnit"></span></label>
+      <input id="sQty" class="big" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+
+      <label for="sWho" data-i18n="yourname"></label>
+      <input id="sWho" data-i18n-ph="whoph">
+
+      <button class="btn submit" id="sGo" onclick="submitMove()"></button>
+    </div>
+  </section>
+
+  <!-- Administrare / Yönetim -->
+  <section id="admin" class="hide">
+    <div class="tabs" id="tabs"></div>
+    <div id="tabBody"></div>
+  </section>
+</main>
+
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+
+<script>
+// ====== Puneți aici adresa aplicației web Apps Script / Web uygulaması adresini buraya yazın ======
+const API_URL = 'https://script.google.com/macros/s/AKfycbz9s8cTDCgmmj7HDwYeRNpkCAwOq6u6dpDaU7OBdUjl6PhEURPvDzFi_mmG82USjLz1/exec';
+
+// Sigla AYT Depozit / Logo (încorporată)
+/* ⬇️ اینجا خط const LOGO = '...'; قبلی خودت را بگذار */
+document.querySelectorAll('img.logo').forEach(i=>i.src=LOGO);
+
+/* ---------- Traduceri / Çeviriler ---------- */
+const T = {
+ro:{
+ title_staff:'Intrări și ieșiri marfă', title_admin:'Administrare depozit',
+ btn_admin:'Administrare', btn_staff:'Pagina personalului', lang_btn:'Türkçe',
+ warehouse:'Depozit', product:'Produs', operation:'Operațiune', in:'Intrare', out:'Ieșire',
+ qty:'Cantitate', yourname:'Numele dvs. (opțional)', whoph:'ex. Ion',
+ go_in:'Înregistrează intrarea', go_out:'Înregistrează ieșirea',
+ cur_stock:'Stoc actual:', no_products:'Niciun produs definit',
+ ok_in:'Intrare înregistrată', ok_out:'Ieșire înregistrată',
+ pick_product:'Alegeți un produs', enter_qty:'Introduceți cantitatea',
+ login_title:'Autentificare administrator', password:'Parolă', enter:'Intră', cancel:'Anulează', close:'Închide',
+ tab_stock:'Stoc', tab_products:'Produse', tab_wh:'Depozite', tab_units:'Ambalaje', tab_log:'Istoric',
+ add_first:'Adăugați întâi produse în secțiunea „Produse”.',
+ f_search:'Caută produs…', f_wh:'Toate depozitele', f_type:'Toate tipurile', f_unit:'Toate ambalajele',
+ f_st:'Orice stoc', f_instock:'Pe stoc', f_zero:'Stoc epuizat', f_reset:'Resetează filtrele',
+ n_products:'{0} produse', n_zero:'{0} epuizate', no_match:'Niciun produs nu corespunde filtrelor.',
+ total:'Total', adjust:'Corectează stoc', note:'Notă', note_empty:'Fără notă.',
+ adj_title_mode:'Operațiune', adj_add:'Mărește stocul', adj_sub:'Scade stocul', adj_set:'Setează cantitatea exactă',
+ adj_note:'Notă (opțional)', adj_note_ph:'ex. inventar', save:'Salvează', saved:'Salvat', deleted:'Șters', added:'Adăugat',
+ adj_ok:'Stoc corectat', bad_qty:'Introduceți corect cantitatea', no_change:'Nicio modificare',
+ p_new:'Produs nou', p_edit:'Editează produsul', p_name:'Nume produs', p_type:'Tip produs', p_unit:'Ambalaj',
+ p_note:'Detalii / notă (se vede cu „!”)', add:'Adaugă', save_changes:'Salvează modificările',
+ th_name:'Nume', th_type:'Tip', th_unit:'Ambalaj', edit:'Editează', del:'Șterge',
+ no_prod_yet:'Nu aveți încă produse.', conf_prod:'Ștergeți acest produs?',
+ w_new:'Depozit nou', w_edit:'Editează depozitul', w_name:'Nume depozit', conf_wh:'Ștergeți acest depozit?',
+ w_hint:'Când aveți mai mult de un depozit, pagina personalului afișează automat alegerea depozitului.',
+ u_title:'Tipuri de ambalaj', u_new:'Ambalaj nou', u_ph:'ex. palet', conf_unit:'Ștergeți „{0}”?',
+ log_empty:'Nicio tranzacție înregistrată încă.', log_adj:'Corecție', log_deleted:'(șters)',
+ th_date:'Data', th_wh:'Depozit', th_op:'Tip', th_qty:'Cantitate', th_who:'Operator', th_note:'Notă',
+ log_hint:'Ultimele 200 de tranzacții. Toate sunt și în foaia Moves.',
+ E_URL:'Puneți mai întâi adresa aplicației web în fișierul HTML', E_QTY:'Cantitate invalidă',
+ E_REQ:'Cerere invalidă', E_STOCK:'Stoc insuficient (stoc: {0})', E_PASS:'Parolă greșită',
+ E_PNAME:'Introduceți numele produsului', E_WNAME:'Introduceți numele depozitului',
+ E_LASTWH:'Trebuie să rămână cel puțin un depozit', E_UNAME:'Introduceți tipul de ambalaj',
+ E_UDUP:'Există deja', E_ZERO:'Modificarea este zero', E_GEN:'Eroare de conexiune'
+},
+tr:{
+ title_staff:'Mal giriş ve çıkışı', title_admin:'Depo yönetimi',
+ btn_admin:'Yönetim', btn_staff:'Personel sayfası', lang_btn:'Română',
+ warehouse:'Depo', product:'Ürün', operation:'İşlem', in:'Giriş', out:'Çıkış',
+ qty:'Miktar', yourname:'Adınız (isteğe bağlı)', whoph:'örn. Ahmet',
+ go_in:'Girişi kaydet', go_out:'Çıkışı kaydet',
+ cur_stock:'Mevcut stok:', no_products:'Tanımlı ürün yok',
+ ok_in:'Giriş kaydedildi', ok_out:'Çıkış kaydedildi',
+ pick_product:'Bir ürün seçin', enter_qty:'Miktarı girin',
+ login_title:'Yönetici girişi', password:'Şifre', enter:'Giriş', cancel:'İptal', close:'Kapat',
+ tab_stock:'Stok', tab_products:'Ürünler', tab_wh:'Depolar', tab_units:'Ambalaj', tab_log:'Geçmiş',
+ add_first:'Önce «Ürünler» bölümünden ürün ekleyin.',
+ f_search:'Ürün ara…', f_wh:'Tüm depolar', f_type:'Tüm türler', f_unit:'Tüm ambalajlar',
+ f_st:'Tüm stoklar', f_instock:'Stokta', f_zero:'Tükenen', f_reset:'Filtreleri temizle',
+ n_products:'{0} ürün', n_zero:'{0} tükendi', no_match:'Filtrelere uyan ürün yok.',
+ total:'Toplam', adjust:'Stoğu düzelt', note:'Not', note_empty:'Not yok.',
+ adj_title_mode:'İşlem', adj_add:'Stoğu artır', adj_sub:'Stoğu azalt', adj_set:'Tam miktarı ayarla',
+ adj_note:'Not (isteğe bağlı)', adj_note_ph:'örn. sayım', save:'Kaydet', saved:'Kaydedildi', deleted:'Silindi', added:'Eklendi',
+ adj_ok:'Stok düzeltildi', bad_qty:'Miktarı doğru girin', no_change:'Değişiklik yok',
+ p_new:'Yeni ürün', p_edit:'Ürünü düzenle', p_name:'Ürün adı', p_type:'Ürün türü', p_unit:'Ambalaj',
+ p_note:'Ayrıntılar / not («!» ile görünür)', add:'Ekle', save_changes:'Değişiklikleri kaydet',
+ th_name:'Ad', th_type:'Tür', th_unit:'Ambalaj', edit:'Düzenle', del:'Sil',
+ no_prod_yet:'Henüz ürününüz yok.', conf_prod:'Bu ürün silinsin mi?',
+ w_new:'Yeni depo', w_edit:'Depoyu düzenle', w_name:'Depo adı', conf_wh:'Bu depo silinsin mi?',
+ w_hint:'Birden fazla depo olduğunda personel sayfasında depo seçimi otomatik görünür.',
+ u_title:'Ambalaj türleri', u_new:'Yeni ambalaj', u_ph:'örn. palet', conf_unit:'«{0}» silinsin mi?',
+ log_empty:'Henüz işlem kaydedilmedi.', log_adj:'Düzeltme', log_deleted:'(silinmiş)',
+ th_date:'Tarih', th_wh:'Depo', th_op:'Tür', th_qty:'Miktar', th_who:'Kaydeden', th_note:'Not',
+ log_hint:'Son 200 işlem. Tümü Moves sayfasında da var.',
+ E_URL:'Önce web uygulaması adresini HTML dosyasına yazın', E_QTY:'Geçersiz miktar',
+ E_REQ:'Geçersiz istek', E_STOCK:'Yetersiz stok (stok: {0})', E_PASS:'Yanlış şifre',
+ E_PNAME:'Ürün adını girin', E_WNAME:'Depo adını girin',
+ E_LASTWH:'En az bir depo kalmalı', E_UNAME:'Ambalaj türünü girin',
+ E_UDUP:'Zaten var', E_ZERO:'Değişiklik sıfır', E_GEN:'Bağlantı hatası'
+}};
+let lang = localStorage.getItem('depozit_lang');
+if (lang!=='ro' && lang!=='tr') lang = 'ro';
+const t = (k,...a) => (T[lang][k] ?? k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+
+/* ---------- Stare ---------- */
+let D = {products:[],warehouses:[],units:[],stock:{}};
+let PASS = '', mode = 'staff', moveType = 'IN', tab = 'stock';
+let editP = null, editW = null, logRows = [];
+let F = {q:'',wh:'',type:'',unit:'',st:''};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (Math.round((Number(n)||0)*1000)/1000).toLocaleString(lang==='ro'?'ro-RO':'tr-TR');
+const stockOf = (p,w) => D.stock[p+'|'+w] || 0;
+const prod = id => D.products.find(p => p.id === id);
+const wh = id => D.warehouses.find(w => w.id === id);
+
+function toast(msg, kind){
+  const el = $('toast'); el.textContent = msg; el.className = 'show ' + (kind||'');
+  clearTimeout(toast.t); toast.t = setTimeout(()=>el.className='', 2800);
+}
+function errMsg(e){
+  const [code,arg] = String(e.message).split('|');
+  if (T[lang][code]) return t(code,arg);
+  return t('E_GEN');
+}
+async function api(action, data={}){
+  if (API_URL.startsWith('PASTE')) throw new Error('E_URL');
+  const r = await fetch(API_URL, {
+    method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({action, pass:PASS, ...data})
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'E_GEN');
+  if (j.products) D = j;
+  return j;
+}
+async function run(fn, okKey){
+  try { await fn(); if (okKey) toast(t(okKey),'ok'); }
+  catch(e){ toast(errMsg(e),'err'); }
+}
+
+/* ---------- Limbă / Dil ---------- */
+function toggleLang(){ lang = lang==='ro'?'tr':'ro'; localStorage.setItem('depozit_lang',lang); applyLang(); }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder = t(e.dataset.i18nPh));
+  $('langBtn').textContent = t('lang_btn');
+  $('title').textContent = t(mode==='staff'?'title_staff':'title_admin');
+  $('swBtn').textContent = t(mode==='staff'?'btn_admin':'btn_staff');
+  setType(moveType);
+  fillStaff();
+  if (mode==='admin') renderAdmin();
+  if ($('dlg').open) $('dlg').close();
+}
+
+/* ---------- Personal (tip separat → produse filtrate) ---------- */
+function fillStaff(){
+  const w = $('sWh'), ty = $('sType');
+  const cw = w.value, ct = ty.value, cp = $('sProd').value;
+  w.innerHTML = D.warehouses.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  if (cw && wh(cw)) w.value = cw;
+
+  const types = [...new Set(D.products.map(x=>x.type).filter(Boolean))].sort();
+  const noType = D.products.some(x=>!x.type);
+  ty.innerHTML = types.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')
+               + (noType ? `<option value="__none">—</option>` : '');
+  if (ct && [...ty.options].some(o=>o.value===ct)) ty.value = ct;
+
+  $('whWrap').classList.toggle('hide', D.warehouses.length <= 1);
+  fillProds(cp);
+}
+function fillProds(keep){
+  const ty = $('sType').value, p = $('sProd');
+  const list = D.products.filter(x => ty==='__none' ? !x.type : x.type===ty);
+  p.innerHTML = list.length
+    ? list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')
+    : `<option value="">${t('no_products')}</option>`;
+  if (typeof keep==='string' && list.some(x=>x.id===keep)) p.value = keep;
+  staffInfo();
+}
+function staffInfo(){
+  const p = prod($('sProd').value), w = $('sWh').value;
+  $('sUnit').textContent = p && p.unit ? '(' + p.unit + ')' : '';
+  $('sInfo').textContent = p ? `${t('cur_stock')} ${fmt(stockOf(p.id,w))} ${p.unit||''}` : '';
+  $('sBang').classList.toggle('hide', !(p && String(p.note||'').trim()));
+}
+function setType(ty){
+  moveType = ty;
+  $('bIn').classList.toggle('on', ty==='IN');
+  $('bOut').classList.toggle('on', ty==='OUT');
+  $('sGo').textContent = t(ty==='IN'?'go_in':'go_out');
+}
+function submitMove(){
+  const productId = $('sProd').value, warehouseId = $('sWh').value, qty = Number($('sQty').value);
+  if (!productId) return toast(t('pick_product'),'err');
+  if (!(qty>0)) return toast(t('enter_qty'),'err');
+  const who = $('sWho').value.trim();
+  localStorage.setItem('depozit_who', who);
+  const btn = $('sGo'); btn.disabled = true;
+  run(async()=>{
+    try{ await api('move',{productId,warehouseId,type:moveType,qty,who}); }
+    finally{ btn.disabled = false; }
+    $('sQty').value = '';
+    fillStaff();
+  }, moveType==='IN' ? 'ok_in' : 'ok_out');
+}
+
+/* ---------- Notă / Not ---------- */
+function noteDlg(id){
+  const p = prod(id); if (!p) return;
+  const n = String(p.note||'').trim();
+  openDlg(`<div class="row2"><span class="bang">!</span><h3 style="margin:0">${esc(p.name)}</h3></div>
+    <div class="note">${n ? esc(n) : esc(t('note_empty'))}</div>
+    <div style="margin-top:14px"><button class="btn sec" onclick="dlg.close()">${t('close')}</button></div>`);
+}
+const bang = p => String(p.note||'').trim() ? `<button class="bang" onclick="noteDlg('${p.id}')" aria-label="!">!</button>` : '';
+
+/* ---------- Comutare pagini ---------- */
+function toggleMode(){
+  if (mode==='staff'){
+    if (PASS) return enterAdmin();
+    openDlg(`<h3 style="margin-top:0">${t('login_title')}</h3>
+      <label>${t('password')}</label><input id="pw" type="password" onkeydown="if(event.key==='Enter')login()">
+      <div class="row" style="margin-top:14px"><button class="btn" onclick="login()">${t('enter')}</button>
+      <button class="btn sec" onclick="dlg.close()">${t('cancel')}</button></div>`);
+    setTimeout(()=>$('pw').focus(),50);
+  } else {
+    mode='staff';
+    $('staff').classList.remove('hide'); $('admin').classList.add('hide');
+    applyLang();
+  }
+}
+function login(){
+  const p = $('pw').value;
+  run(async()=>{ PASS = p; try{ await api('login'); }catch(e){ PASS=''; throw e; } dlg.close(); enterAdmin(); });
+}
+function enterAdmin(){
+  mode='admin';
+  $('staff').classList.add('hide'); $('admin').classList.remove('hide');
+  applyLang();
+}
+
+/* ---------- Administrare ---------- */
+const TABS = ['stock','products','wh','units','log'];
+function renderAdmin(){
+  $('tabs').innerHTML = TABS.map(k=>`<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${t('tab_'+k)}</button>`).join('');
+  $('tabBody').innerHTML = {stock:vStock,products:vProducts,wh:vWh,units:vUnits,log:vLog}[tab]();
+  if (tab==='stock') renderStockList();
+}
+function setTab(k){
+  tab = k;
+  if (k==='log') return run(async()=>{ const j = await api('log'); logRows = j.log; renderAdmin(); });
+  renderAdmin();
+}
+
+/* --- Stoc cu filtre --- */
+function vStock(){
+  if (!D.products.length) return `<div class="card empty">${t('add_first')}</div>`;
+  const types = [...new Set(D.products.map(x=>x.type).filter(Boolean))].sort();
+  const opt = (arr, cur) => arr.map(([v,l])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`).join('');
+  return `<div class="card">
+    <div class="filters">
+      <input id="fQ" type="search" placeholder="${esc(t('f_search'))}" value="${esc(F.q)}" oninput="F.q=this.value;renderStockList()">
+      <select onchange="F.wh=this.value;renderStockList()"><option value="">${t('f_wh')}</option>${opt(D.warehouses.map(w=>[w.id,w.name]),F.wh)}</select>
+      <select onchange="F.type=this.value;renderStockList()"><option value="">${t('f_type')}</option>${opt(types.map(x=>[x,x]),F.type)}</select>
+      <select onchange="F.unit=this.value;renderStockList()"><option value="">${t('f_unit')}</option>${opt(D.units.map(x=>[x,x]),F.unit)}</select>
+      <select onchange="F.st=this.value;renderStockList()"><option value="">${t('f_st')}</option>${opt([['in',t('f_instock')],['zero',t('f_zero')]],F.st)}</select>
+    </div>
+    <div class="sumbar" id="sum"></div>
+  </div><div id="stockList"></div>`;
+}
+function resetF(){ F={q:'',wh:'',type:'',unit:'',st:''}; renderAdmin(); }
+function renderStockList(){
+  const W = D.warehouses;
+  const q = F.q.trim().toLowerCase();
+  const list = D.products.map(p=>{
+    const v = F.wh ? stockOf(p.id,F.wh) : W.reduce((s,w)=>s+stockOf(p.id,w.id),0);
+    return {p,v};
+  }).filter(({p,v})=>
+    (!q || (p.name+' '+p.type).toLowerCase().includes(q)) &&
+    (!F.type || p.type===F.type) && (!F.unit || p.unit===F.unit) &&
+    (F.st==='' || (F.st==='in' ? v>0 : v<=0)));
+  const zero = list.filter(x=>x.v<=0).length;
+  const active = F.q||F.wh||F.type||F.unit||F.st;
+  $('sum').innerHTML = `<span class="chip">${t('n_products',list.length)}</span>`+
+    (zero?`<span class="chip bad">${t('n_zero',zero)}</span>`:'')+
+    (active?`<button class="linkbtn" onclick="resetF()">${t('f_reset')}</button>`:'');
+  if (!list.length){ $('stockList').innerHTML = `<div class="card empty">${t('no_match')}</div>`; return; }
+  const multi = W.length>1 && !F.wh;
+  $('stockList').innerHTML = `<div class="grid">${list.map(({p,v})=>{
+    const wid = F.wh || (W.length===1 ? W[0].id : '');
+    return `<div class="pc ${v<=0?'z':''}">
+      <div class="ph"><b>${esc(p.name)}</b>${bang(p)}</div>
+      <div class="tags">${p.type?`<span class="tag">${esc(p.type)}</span>`:''}${p.unit?`<span class="tag">${esc(p.unit)}</span>`:''}</div>
+      <div class="pv"><span class="n">${fmt(v)}</span><span class="u">${esc(p.unit)}${multi?' · '+t('total'):''}</span></div>
+      ${multi ? W.map(w=>{const x=stockOf(p.id,w.id);return `<div class="wr"><span>${esc(w.name)}</span><button class="${x<=0?'z':''}" onclick="adjDlg('${p.id}','${w.id}')">${fmt(x)}</button></div>`}).join('')
+              : `<button class="adj" onclick="adjDlg('${p.id}','${wid}')">${t('adjust')}</button>`}
+    </div>`;}).join('')}</div>`;
+}
+function adjDlg(pid, wid){
+  const p = prod(pid);
+  openDlg(`<h3 style="margin-top:0">${esc(p.name)} - ${esc(wh(wid).name)}</h3>
+    <p>${t('cur_stock')} <b>${fmt(stockOf(pid,wid))}</b> ${esc(p.unit)}</p>
+    <label>${t('adj_title_mode')}</label>
+    <select id="aMode"><option value="add">${t('adj_add')}</option><option value="sub">${t('adj_sub')}</option><option value="set">${t('adj_set')}</option></select>
+    <label>${t('qty')}</label><input id="aQty" type="number" inputmode="decimal" step="any" min="0">
+    <label>${t('adj_note')}</label><input id="aNote" placeholder="${esc(t('adj_note_ph'))}">
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="doAdj('${pid}','${wid}')">${t('save')}</button>
+    <button class="btn sec" onclick="dlg.close()">${t('cancel')}</button></div>`);
+}
+function doAdj(pid,wid){
+  const m = $('aMode').value, q = Number($('aQty').value);
+  if (isNaN(q) || $('aQty').value==='' || q<0) return toast(t('bad_qty'),'err');
+  const cur = stockOf(pid,wid);
+  const delta = m==='add' ? q : m==='sub' ? -q : q - cur;
+  if (!delta) return toast(t('no_change'),'err');
+  run(async()=>{ await api('adjust',{productId:pid,warehouseId:wid,delta,note:$('aNote').value}); dlg.close(); renderAdmin(); }, 'adj_ok');
+}
+
+/* --- Produse --- */
+function vProducts(){
+  const p = editP ? prod(editP) : null;
+  const types = [...new Set(D.products.map(x=>x.type).filter(Boolean))];
+  const unitOpts = D.units.map(u=>`<option ${p&&p.unit===u?'selected':''}>${esc(u)}</option>`).join('');
+  const rows = D.products.map(x=>`<tr><td>${esc(x.name)} ${bang(x)}</td><td>${esc(x.type)}</td><td>${esc(x.unit)}</td>
+    <td><button class="btn sm sec" onclick="editProd('${x.id}')">${t('edit')}</button>
+    <button class="btn sm danger" onclick="delProd('${x.id}')">${t('del')}</button></td></tr>`).join('');
+  return `<div class="card"><h3 style="margin-top:0">${t(p?'p_edit':'p_new')}</h3>
+    <div class="row">
+      <div><label>${t('p_name')}</label><input id="pName" value="${esc(p?p.name:'')}"></div>
+      <div><label>${t('p_type')}</label><input id="pType" list="types" value="${esc(p?p.type:'')}"><datalist id="types">${types.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div><label>${t('p_unit')}</label><select id="pUnit">${unitOpts}</select></div>
+    </div>
+    <label>${t('p_note')}</label><textarea id="pNote">${esc(p?p.note:'')}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn fit" onclick="saveProd()">${t(p?'save_changes':'add')}</button>
+    ${p?`<button class="btn sec fit" onclick="editP=null;renderAdmin()">${t('cancel')}</button>`:''}</div></div>
+    <div class="card"><div class="wrap">${D.products.length?`<table><tr><th>${t('th_name')}</th><th>${t('th_type')}</th><th>${t('th_unit')}</th><th></th></tr>${rows}</table>`:`<div class="empty">${t('no_prod_yet')}</div>`}</div></div>`;
+}
+function editProd(id){ editP=id; renderAdmin(); scrollTo(0,0); }
+function saveProd(){
+  const name = $('pName').value.trim();
+  if (!name) return toast(t('E_PNAME'),'err');
+  run(async()=>{ await api('saveProduct',{id:editP||'',name,type:$('pType').value.trim(),unit:$('pUnit').value,note:$('pNote').value.trim()}); editP=null; renderAdmin(); }, 'saved');
+}
+function delProd(id){
+  if (!confirm(t('conf_prod'))) return;
+  run(async()=>{ await api('deleteProduct',{id}); renderAdmin(); }, 'deleted');
+}
+
+/* --- Depozite --- */
+function vWh(){
+  const w = editW ? wh(editW) : null;
+  const rows = D.warehouses.map(x=>`<tr><td>${esc(x.name)}</td>
+    <td><button class="btn sm sec" onclick="editWh('${x.id}')">${t('edit')}</button>
+    <button class="btn sm danger" onclick="delWh('${x.id}')">${t('del')}</button></td></tr>`).join('');
+  return `<div class="card"><h3 style="margin-top:0">${t(w?'w_edit':'w_new')}</h3>
+    <div class="row"><div><label>${t('w_name')}</label><input id="wName" value="${esc(w?w.name:'')}"></div>
+    <button class="btn fit" onclick="saveWh()">${t(w?'save':'add')}</button>
+    ${w?`<button class="btn sec fit" onclick="editW=null;renderAdmin()">${t('cancel')}</button>`:''}</div></div>
+    <div class="card"><div class="wrap"><table><tr><th>${t('th_name')}</th><th></th></tr>${rows}</table></div>
+    <p style="color:var(--mute);font-size:14px;margin-bottom:0">${t('w_hint')}</p></div>`;
+}
+function editWh(id){ editW=id; renderAdmin(); scrollTo(0,0); }
+function saveWh(){
+  const name = $('wName').value.trim();
+  if (!name) return toast(t('E_WNAME'),'err');
+  run(async()=>{ await api('saveWarehouse',{id:editW||'',name}); editW=null; renderAdmin(); }, 'saved');
+}
+function delWh(id){
+  if (!confirm(t('conf_wh'))) return;
+  run(async()=>{ await api('deleteWarehouse',{id}); renderAdmin(); }, 'deleted');
+}
+
+/* --- Ambalaje --- */
+function vUnits(){
+  return `<div class="card"><h3 style="margin-top:0">${t('u_title')}</h3>
+    <div>${D.units.map(u=>`<span class="pill">${esc(u)}<button aria-label="${t('del')}" onclick="delUnit(this.dataset.n)" data-n="${esc(u)}">×</button></span>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><div><label>${t('u_new')}</label><input id="uName" placeholder="${esc(t('u_ph'))}"></div>
+    <button class="btn fit" onclick="addUnit()">${t('add')}</button></div></div>`;
+}
+function addUnit(){
+  const name = $('uName').value.trim();
+  if (!name) return toast(t('E_UNAME'),'err');
+  run(async()=>{ await api('addUnit',{name}); renderAdmin(); }, 'added');
+}
+function delUnit(name){
+  if (!confirm(t('conf_unit',name))) return;
+  run(async()=>{ await api('deleteUnit',{name}); renderAdmin(); }, 'deleted');
+}
+
+/* --- Istoric --- */
+function vLog(){
+  if (!logRows.length) return `<div class="card empty">${t('log_empty')}</div>`;
+  const TY = {IN:`<span class="in-t">${t('in')}</span>`,OUT:`<span class="out-t">${t('out')}</span>`,ADJ:t('log_adj')};
+  const rows = logRows.map(m=>{
+    const p = prod(m.productId), w = wh(m.warehouseId);
+    return `<tr><td>${esc(m.date)}</td><td>${esc(p?p.name:t('log_deleted'))}</td><td>${esc(w?w.name:'-')}</td><td>${TY[m.type]||esc(m.type)}</td><td class="num">${fmt(m.qty)}</td><td>${esc(m.who)}</td><td>${esc(m.note)}</td></tr>`;
+  }).join('');
+  return `<div class="card"><div class="wrap"><table><tr><th>${t('th_date')}</th><th>${t('product')}</th><th>${t('th_wh')}</th><th>${t('th_op')}</th><th>${t('th_qty')}</th><th>${t('th_who')}</th><th>${t('th_note')}</th></tr>${rows}</table></div>
+    <p style="color:var(--mute);font-size:14px;margin-bottom:0">${t('log_hint')}</p></div>`;
+}
+
+function openDlg(html){ $('dlg').innerHTML = html; $('dlg').showModal(); }
+const dlg = $('dlg');
+
+/* ---------- Pornire ---------- */
+$('sWho').value = localStorage.getItem('depozit_who') || '';
+applyLang();
+run(async()=>{ await api('data'); fillStaff(); });
+</script>
+</body>
+</html>
